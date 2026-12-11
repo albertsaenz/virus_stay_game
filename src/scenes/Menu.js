@@ -46,6 +46,8 @@ class Menu extends Phaser.Scene {
         ).setDepth(2).setOrigin(0.5);
 
         this.play.on(Phaser.Input.Events.POINTER_DOWN, () => {
+            this.enterFullscreenOnMobile();
+
             this.add.tween({
                 targets: this.logoMenu,
                 ease: 'Bounce.easeIn',
@@ -68,9 +70,26 @@ class Menu extends Phaser.Scene {
             this.sound.play('menu_clic',{volume: 1,});
         });
 
-        if(this.points > this.betsPoints) {
+        if(Number(this.points) > Number(this.betsPoints)) {
             localStorage.setItem('best_points', this.points);
         }
+    }
+
+    /** En móvil, al pulsar jugar se pasa a pantalla completa y horizontal (si el navegador lo permite). */
+    enterFullscreenOnMobile() {
+        if (!this.sys.game.device.input.touch || this.scale.isFullscreen || !this.scale.fullscreen.available) {
+            return;
+        }
+
+        // Los navegadores exigen que la pantalla completa se pida al soltar el dedo
+        this.input.once(Phaser.Input.Events.POINTER_UP, () => {
+            this.scale.once(Phaser.Scale.Events.ENTER_FULLSCREEN, () => {
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            });
+            this.scale.startFullscreen();
+        });
     }
 }
 

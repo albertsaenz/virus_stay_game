@@ -2,22 +2,77 @@
     <html lang="es">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="theme-color" content="#222831">
         <title>CVGame</title>
         <style>
             * {
                 margin: 0px;
                 padding: 0px;
+                box-sizing: border-box;
+            }
+            html, body {
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                background-color: #222831;
             }
             body {
+                /* Evita zoom, selección y menú contextual al tocar en móvil */
+                touch-action: none;
+                -webkit-user-select: none;
+                user-select: none;
+                -webkit-touch-callout: none;
+                -webkit-tap-highlight-color: transparent;
+            }
+            /* El contenedor ocupa toda la ventana visible; Phaser escala el juego dentro */
+            #phaser_container {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+                padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            }
+            #phaser_container canvas {
+                image-rendering: pixelated;
+            }
+            /* Aviso para girar el dispositivo en móviles en vertical */
+            #rotate_notice {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 10;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                gap: 16px;
+                padding: 24px;
+                text-align: center;
+                color: #ffffff;
+                font: bold 20px monospace;
                 background-color: #222831;
+            }
+            #rotate_notice .icon {
+                font-size: 56px;
+            }
+            @media (orientation: portrait) and (pointer: coarse) {
+                #rotate_notice {
+                    display: flex;
+                }
             }
         </style>
     </head>
     <body>
-        
+
         <div id="phaser_container">
+        </div>
+
+        <div id="rotate_notice">
+            <div class="icon">&#x1F504;</div>
+            <div>Gira tu dispositivo para jugar</div>
         </div>
 
         <script src="./node_modules/phaser/dist/phaser.min.js"></script>

@@ -25,7 +25,7 @@ class Covid extends Phaser.Physics.Arcade.Group {
     }
 
     update() {
-        this.children.iterate( covid => {
+        this.getChildren().forEach( covid => {
             if(covid.body.velocity.x < 0) {
                 covid.setAngularVelocity(-300);
             } else {

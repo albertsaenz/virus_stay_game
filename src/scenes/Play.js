@@ -36,7 +36,7 @@ class Play extends Phaser.Scene {
         this.plataformas_movibles.add(this.plataformas_movible_uno);
         this.plataformas_movibles.add(this.plataformas_movible_dos);
         
-        this.tweens= this.add.tween({
+        this.add.tween({
             targets:this.plataformas_movible_uno,
             y:350,
             repeat:-1,
@@ -44,14 +44,14 @@ class Play extends Phaser.Scene {
             yoyo:true,
         });
 
-        this.tweens= this.add.tween({
+        this.add.tween({
             targets:this.plataformas_movible_dos,
             y:180,
             repeat:-1,
             duration:1000,
             yoyo:true,
         });
-        this.plataformas_movibles.children.iterate((plataforma)=>{
+        this.plataformas_movibles.getChildren().forEach((plataforma)=>{
 
             plataforma.body.setAllowGravity(false);
             plataforma.body.setImmovable(true);

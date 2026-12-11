@@ -11,12 +11,12 @@ class PildoraItem extends Phaser.Physics.Arcade.Group {
         this.create(
             Phaser.Math.Between(0, this.scene.scale.width),
             Phaser.Math.Between(0, this.scene.scale.height-64),
-            'pildora',Phaser.Math.Between(0, 6)
+            'pildora'
         ).setCollideWorldBounds(true).setScale(1).setSize(27,30).setOffset(3,1);
     }
 
     destroyItem() {
-        this.children.entries[0].destroy();
+        this.getChildren()[0].destroy();
         this.addPildoraItem();
     }
 

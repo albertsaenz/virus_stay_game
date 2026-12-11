@@ -6,6 +6,8 @@ class UI extends Phaser.Scene {
     init() {
         this.scene.moveUp();
         this.actual_points = 0;
+        // Estado compartido de los controles táctiles; lo lee Persona en cada frame
+        this.registry.set('touch', { left: false, right: false, jump: false });
     }
 
     create() {
@@ -50,6 +52,57 @@ class UI extends Phaser.Scene {
             this.actual_points += 10;
             this.points.setText(Phaser.Utils.String.Pad(this.actual_points, 6, '0', 1));
         });
+
+        // Controles táctiles solo en dispositivos con pantalla táctil
+        if (this.sys.game.device.input.touch) {
+            this.createTouchControls();
+        }
+    }
+
+    createTouchControls() {
+        const touch = this.registry.get('touch');
+        const y = this.scale.height - 45;
+
+        this.createTouchButton(45, y, '◀', (pressed) => { touch.left = pressed; });
+        this.createTouchButton(115, y, '▶', (pressed) => { touch.right = pressed; });
+        this.createTouchButton(this.scale.width - 45, y, '▲', (pressed) => {
+            if (pressed) {
+                touch.jump = true;
+            }
+        });
+    }
+
+    createTouchButton(x, y, label, onChange) {
+        const button = this.add.circle(x, y, 30, 0xffffff, 0.2)
+            .setStrokeStyle(2, 0xffffff, 0.6)
+            .setDepth(10)
+            .setInteractive();
+
+        this.add.text(x, y, label, {
+            fontFamily: 'monospace',
+            fontSize: '26px',
+            fontStyle: 'bold',
+            color: '#ffffff'
+        }).setOrigin(0.5).setAlpha(0.85).setDepth(11);
+
+        const press = () => {
+            button.setFillStyle(0xffffff, 0.45);
+            onChange(true);
+        };
+        const release = () => {
+            button.setFillStyle(0xffffff, 0.2);
+            onChange(false);
+        };
+
+        button.on(Phaser.Input.Events.POINTER_DOWN, press);
+        // Permite deslizar el dedo de un botón a otro sin levantarlo
+        button.on(Phaser.Input.Events.POINTER_OVER, (pointer) => {
+            if (pointer.isDown) {
+                press();
+            }
+        });
+        button.on(Phaser.Input.Events.POINTER_UP, release);
+        button.on(Phaser.Input.Events.POINTER_OUT, release);
     }
 }
 
