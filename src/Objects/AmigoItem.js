@@ -18,7 +18,7 @@ class AmigoItem extends Phaser.Physics.Arcade.Group {
     }
 
     destroyItem() {
-        this.children.entries[0].destroy();
+        this.getChildren()[0].destroy();
         this.addAmigoItem();
     }
 

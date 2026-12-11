@@ -22,7 +22,6 @@ class Bootloader extends Phaser.Scene {
         this.load.audio('item_drop', 'item_drop.mp3');
         this.load.audio('nou', 'nou.mp3');
         this.load.audio('no_me_toques', 'no_me_toques.mp3');
-        this.load.audio('back_s', 'back_s.mp3');
         this.load.audio('game_over', 'game_over.mp3');
         this.load.audio('back_sound', 'back_sound.wav');
 

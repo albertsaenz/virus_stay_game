@@ -19,6 +19,13 @@ class Persona extends Phaser.GameObjects.Sprite {
 
         this.hitDelay = false;
         this.cursor = this.scene.input.keyboard.createCursorKeys();
+        // Teclas alternativas: A/D para moverse, W o espacio para saltar
+        this.keys = this.scene.input.keyboard.addKeys({
+            left: "A",
+            right: "D",
+            up: "W",
+            space: "SPACE",
+        });
         this.life = 3;
     }
 
@@ -26,8 +33,32 @@ class Persona extends Phaser.GameObjects.Sprite {
         this.jumping = false;
     }
 
+    /** Junta teclado y controles táctiles (estos los pone la escena UI en el registry). */
+    readInput() {
+        const touch = this.scene.registry.get("touch") || {};
+        const JustDown = Phaser.Input.Keyboard.JustDown;
+
+        // Se evalúan todas las teclas para que JustDown se reinicie en cada una
+        const jumpKeys = [
+            JustDown(this.cursor.up),
+            JustDown(this.keys.up),
+            JustDown(this.keys.space),
+        ];
+        const jump = jumpKeys.some(Boolean) || touch.jump === true;
+        // El salto táctil es un pulso: se consume en este frame
+        touch.jump = false;
+
+        return {
+            left: this.cursor.left.isDown || this.keys.left.isDown || touch.left === true,
+            right: this.cursor.right.isDown || this.keys.right.isDown || touch.right === true,
+            jump,
+        };
+    }
+
     update() {
-        if (this.cursor.left.isDown) {
+        const input = this.readInput();
+
+        if (input.left) {
             this.body.setVelocityX(-200);
             this.flipX = true;
             this.body.setSize(15, 28);
@@ -36,7 +67,7 @@ class Persona extends Phaser.GameObjects.Sprite {
                 this.prevMov = "left";
                 this.anims.play("persona_walk");
             }
-        } else if (this.cursor.right.isDown) {
+        } else if (input.right) {
             this.body.setVelocityX(200);
             this.flipX = false;
             this.body.setSize(15, 28);
@@ -54,7 +85,7 @@ class Persona extends Phaser.GameObjects.Sprite {
         }
 
         if (
-            Phaser.Input.Keyboard.JustDown(this.cursor.up) &&
+            input.jump &&
             !this.jumping &&
             this.body.blocked.down
         ) {
